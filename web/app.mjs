@@ -15,6 +15,7 @@ import {
   serializeRecipe,
   parseRecipe,
 } from "./model.mjs";
+import { exampleBatch, shoppingList } from "./shopping.mjs";
 const $ = (s) => document.querySelector(s),
   $$ = (s) => [...document.querySelectorAll(s)];
 const node = (tag, txt, cls) => {
@@ -62,6 +63,12 @@ function setView(name) {
     if (b.dataset.view === name) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   });
+  if (name === "shopping") {
+    showShopping();
+    $(".tabs").scrollIntoView({ block: "start" });
+  } else if (location.hash === "#shopping-list") {
+    history.replaceState(null, "", location.pathname + location.search);
+  }
   if (name === "compare") renderComparison();
   if (name === "saved") renderSaved();
 }
@@ -820,6 +827,82 @@ function renderComparison() {
     out.append(node("p", e.message, "error"));
   }
 }
+let shoppingRecipe, shoppingKey;
+
+function showShopping() {
+  hideNotice();
+  const example = !recipe.ingredients.length;
+  $("#shopping-edit").textContent = example ? "Build your own recipe" : "Back to recipe";
+  $("#shopping-name").textContent = "";
+  $("#shopping-form").hidden = true;
+  $("#shopping-error").textContent = "";
+  try {
+    shoppingRecipe = validateRecipe(example ? exampleBatch : recipe);
+  } catch (error) {
+    $("#shopping-error").textContent = "Check the original recipe first. " + error.message;
+    return;
+  }
+  const { name, servings } = shoppingRecipe;
+  $("#shopping-name").textContent =
+    (name || "My recipe") + " · Originally " + servings + (servings === 1 ? " serving" : " servings");
+  const batchKey = JSON.stringify(shoppingRecipe);
+  $("#shopping-form").hidden = false;
+  if (batchKey === shoppingKey) {
+    if (!$("#shopping-items").childElementCount) renderShopping();
+    return;
+  }
+  shoppingKey = batchKey;
+  $("#shopping-servings").value = example ? 10 : servings;
+  renderShopping();
+}
+
+function shoppingRow(item) {
+  const row = node("li");
+  const label = node("label");
+  const check = node("input");
+  check.type = "checkbox";
+  const ingredient = node("span", item.name);
+  ingredient.append(node("small", "Original · " + item.original));
+  label.append(check, ingredient, node("strong", item.needed));
+  row.append(label);
+  if (item.edible) row.append(node("small", item.edible));
+  if (item.pack) {
+    const details = node("details");
+    const link = node("a", "Yes, compare " + item.pack.label + " in Basket Math ↗");
+    link.href = item.pack.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    details.append(
+      node("summary", "Compare pack prices"),
+      node("p", "Does the label give the weight you’ll use? For cooked rice or drained beans, for example, check for a cooked or drained weight."),
+    );
+    if (item.pack.rounded) details.append(node("p", "The pack target rounds up to six decimal places."));
+    details.append(link, node("small", "Only the weight and unit open in a new tab. Enter your own prices there."));
+    row.append(details);
+  } else {
+    row.append(node("small", "This amount is outside Basket Math’s range."));
+  }
+  return row;
+}
+
+function renderShopping() {
+  const target = $("#shopping-servings").value;
+  let shoppingRows = [];
+  $("#shopping-error").textContent = "";
+  $("#shopping-summary").textContent = "";
+  try {
+    shoppingRows = shoppingList(shoppingRecipe, target).map(shoppingRow);
+    $("#shopping-summary").textContent = "For " + Number(target) +
+      (Number(target) === 1 ? " serving" : " servings");
+  } catch {
+    $("#shopping-error").textContent = "Choose more than zero and up to 1,000 servings.";
+  }
+  $("#shopping-items").replaceChildren(...shoppingRows);
+  $("#shopping-print").disabled = !shoppingRows.length;
+}
+$("#shopping-servings").oninput = renderShopping;
+$("#shopping-print").onclick = () => window.print();
+
 async function init() {
   loadSaved();
   syncSettings();
@@ -856,3 +939,4 @@ async function init() {
   }
 }
 init();
+if (location.hash === "#shopping-list") setView("shopping");

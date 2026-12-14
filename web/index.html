@@ -25,7 +25,7 @@
           <h1>{{TITLE}}<span>Know what goes into it.</span></h1>
           <p class="intro">
             Build any recipe. See nutrition per serving, weigh your finished
-            dish, and compare a swap before you cook.
+            dish, compare a swap and scale a shopping list.
           </p>
         </div>
         <div class="catalogue-note">
@@ -40,6 +40,7 @@
       <nav class="tabs" aria-label="Workspace">
         <button data-view="recipe" class="active" aria-current="page">
           Recipe workspace</button
+        ><button data-view="shopping">Shopping list</button
         ><button data-view="compare">Compare a swap</button
         ><button data-view="saved">
           My saved recipes <span id="saved-count">0</span></button
@@ -136,6 +137,7 @@
                     placeholder="Weigh after cooking"
                 /></label>
               </div>
+              <button class="quiet" data-view-link="shopping">Scale a shopping list →</button>
               <div id="ingredients"></div>
               <p id="recipe-error" class="error" role="alert" hidden></p>
               <div class="recipe-footer">
@@ -172,6 +174,26 @@
                 ><button id="print" class="quiet">Print</button>
               </div>
             </section>
+          </div>
+        </div>
+      </section>
+      <section id="view-shopping" class="view" hidden>
+        <div class="panel wide-panel">
+          <p class="eyebrow" id="shopping-name"></p>
+          <h2>Shopping list</h2>
+          <p>Change the number of servings here to scale every ingredient. Your original recipe and nutrition stay the same.</p>
+          <button class="secondary" id="shopping-edit" data-view-link="recipe">Back to recipe</button>
+          <p class="error" role="alert" id="shopping-error"></p>
+          <div id="shopping-form" hidden>
+            <div class="shopping-controls">
+              <label>Servings to make
+                <input id="shopping-servings" type="number" min="0.01" max="1000" step="any" />
+              </label>
+              <button class="quiet" id="shopping-print">Print list</button>
+            </div>
+            <h3 id="shopping-summary" aria-live="polite"></h3>
+            <ul id="shopping-items"></ul>
+            <p class="fine-print">Check items as you shop. Changing the batch resets the checks. We scale the amounts you entered. Water loss and cooking yield depend on how you cook.</p>
           </div>
         </div>
       </section>
@@ -275,7 +297,9 @@
             Saved recipes contain a snapshot of each food's values so later data
             updates do not silently alter them. JSON imports are validated and
             do not execute code. The site may count page visits; it does not
-            send recipe contents with those counts.
+            send recipe contents with those counts. A shopping list stays in
+            this tab. If you open Basket Math, only the selected amount and
+            weight unit go in the link. Your browser may keep it in history.
           </p>
         </div>
       </section>

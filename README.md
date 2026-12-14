@@ -6,6 +6,8 @@ A private recipe nutrition workspace at [coolcode.ca/recipemath](https://coolcod
 Search for an ingredient in English or French and choose the description matching how you use it: raw, cooked, drained or another preparation. Enter grams, a weight unit or one of that food's supported portions. Add as many ingredients as you need, then set servings. For example, a 400 g dish divided into four servings has 100 g per serving; if cooking reduces it to 320 g, enter that finished weight to calculate nutrition per 100 g of the finished dish. This changes concentration, not the total nutrient estimate or cooking losses.
 
 Capture a comparison baseline before changing an ingredient, then return to Compare a swap to see the difference. Missing nutrient values remain unknown: a partial subtotal lists the ingredients without data. Save explicitly on your device, export JSON for a backup, and import it in another browser. Source values are saved with the recipe, so future data updates do not silently change it. Multiple tabs merge their saved lists; conflicting edits to the same saved recipe require reopening it first. For a branded food, use optional USDA search or enter a label's verified values per 100 g. This is an estimate for meal planning, not medical advice or a regulatory nutrition label.
+
+Open **Shopping list** to scale all ingredients together. For example, 300 g of dry oats for four servings becomes 750 g for ten. The original recipe and nutrition stay unchanged. Check off items or print the list. Choose **Compare pack prices** if the pack gives the same edible weight. Basket Math opens with that target and example offers you can replace.
 <!-- /coolcode:guide -->
 
 ## Features
@@ -18,6 +20,12 @@ Capture a comparison baseline before changing an ingredient, then return to Comp
 - Manual foods with any known per-100-g label values; blank nutrients remain missing.
 - Explicit local saves, JSON import/export, CSV nutrition summary and printing. Up to 100 ingredients per recipe and 100 locally saved recipes; portable backups are capped at 2 MB with the same byte limit for import, export and saving. JSON is compact so a valid backup can be imported again.
 - Optional live FoodData Central lookup through a protected proxy. Canadian foods, saved recipes and manual food entry remain usable if that lookup is unavailable.
+
+## Expand or customize
+
+Add foods and quantities in Recipe workspace, then enter the desired serving count in Shopping list. With no ingredients the [shopping list](https://coolcode.ca/recipemath/#shopping-list) shows a labelled example. Customize that example in `web/shopping.mjs`. The list uses each entered amount × new servings ÷ original servings. It keeps exact fractional quantities, including fractional portions. Only a portion with a recorded gram weight can be converted. Cooking yield, density, nutrient changes and waste are never inferred.
+
+A confirmed pack comparison opens a new tab like `/basketmath/#recipe=750&unit=g`. Only the quantity and g, kg, oz or lb enter the browser fragment, which may appear in history. Where needed the link rounds up to six decimal places and flags that change. Amounts outside the supported range have no link. Checks and targets stay in memory. No new data refresh or credentials are needed. Keep this format aligned with Basket Math’s `recipeTarget` in `web/model.mjs`. Run the tests below, rebuild with `python3 scripts/build.py` and publish via main.
 
 ## Data provenance and calculation rules
 
